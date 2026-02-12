@@ -31,27 +31,23 @@ Building production-ready AI-integrated web applications with **React**, **Node.
 ## 🛠 Tech Stack
 
 <p align="center">
-  <a href="https://skillicons.dev">
-    <img src="https://skillicons.dev/icons?i=js,ts,python,java,html,css&perline=6" />
-  </a>
+  <img src="https://skillicons.dev/icons?i=js,ts,python,java&perline=4" />
 </p>
 
 <p align="center">
-  <a href="https://skillicons.dev">
-    <img src="https://skillicons.dev/icons?i=react,nextjs,redux,tailwind,bootstrap,materialui,vite&perline=7" />
-  </a>
+  <img src="https://skillicons.dev/icons?i=html,css,react,nextjs,redux,tailwind,bootstrap,materialui&perline=8" />
 </p>
 
 <p align="center">
-  <a href="https://skillicons.dev">
-    <img src="https://skillicons.dev/icons?i=nodejs,express,fastapi,mongodb,postgres,mysql,firebase,supabase,redis&perline=10" />
-  </a>
+  <img src="https://skillicons.dev/icons?i=vite,nodejs,express,fastapi,mongodb,postgres,mysql,firebase,supabase,redis&perline=10" />
 </p>
 
 <p align="center">
-  <a href="https://skillicons.dev">
-    <img src="https://skillicons.dev/icons?i=aws,vercel,netlify,docker,githubactions,git,github,vscode,postman,notion,figma,slack&perline=12" />
-  </a>
+  <img src="https://skillicons.dev/icons?i=aws,vercel,netlify,docker,githubactions,git,github,vscode&perline=8" />
+</p>
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=postman,notion,figma,linux&perline=4" />
 </p>
 
 <p align="center">
