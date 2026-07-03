@@ -59,21 +59,20 @@ Building production-ready AI-integrated web applications with **React**, **Node.
 ## 🚀 Featured Projects
 
 <details open>
-<summary><strong>🌊 <a href="https://github.com/kasimlohar/AquaSafe">AquaSafe — AI Beach Safety & Risk Prediction</a></strong></summary>
+<summary><strong>📚 <a href="https://github.com/kasimlohar/PARRS">PARRS — Personalized Academic Retrieval & Revision System</a></strong></summary>
 
 <br/>
 
-**🏆 IEEE ICRTAIDS 2025 – 1st Prize | Team Lead (AI + Full Stack)**
-
-AI-powered beach safety system processing live weather data to predict hazards, **reducing manual assessment time by 60%**.
+**RAG-powered academic assistant** where students upload study materials (PDF, PPTX, DOCX) and get source-cited, exam-format answers grounded exclusively in their own content. Achieved **93.4% groundedness** and **0.8% hallucination rate** across 275 evaluation queries.
 
 **Impact:**
-- Real-time alert system delivering notifications to **500+ concurrent users** with <2s latency
-- Geospatial dashboards visualizing **100+ beach incidents** across 5 regions
-- Dockerized microservices with Redis queues for scalable ML model execution
+- Hybrid dense + BM25 retrieval pipeline with cross-encoder re-ranking delivering **1.4s avg end-to-end latency**
+- 6 exam-specific answer modes (2-mark, 5-mark, long-answer, MCQ) with tuned prompts — no other tool targets Indian semester exam formats
+- Self-built evaluation framework (LLM-as-judge + rule-based) producing Recall@5, NDCG, MRR, groundedness, and hallucination metrics
+- Multi-layer caching (Redis + LRU) with automatic invalidation on document upload; eliminated redundant embedding calls at scale
+- Multi-tenant Row-Level Security across all tables for per-user data isolation
 
-**Stack:** React, Node.js, MongoDB, Redis, Python ML API, Docker  
-
+**Stack:** FastAPI, Python, Next.js 16, TypeScript, PostgreSQL (pgvector), Gemini Embeddings, Groq (Llama 3), flashrank ONNX, Redis, Supabase, Docker, Vercel + Google Cloud Run
 </details>
 
 <br/>
