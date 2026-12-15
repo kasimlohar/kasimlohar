@@ -1,7 +1,9 @@
 <h1 align="center">Hi, I'm Kasim Lohar 👋</h1>
 
 <p align="center">
-  <strong>I build LLM systems you can measure: RAG pipelines, agent memory, and eval harnesses.</strong>
+  <a href="https://github.com/kasimlohar">
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=3000&pause=1000&color=0F766E&center=true&vCenter=true&width=620&lines=I+build+LLM+systems+you+can+measure.;RAG+pipelines+%C2%B7+agent+memory+%C2%B7+eval+harnesses.;If+it+isn't+evaluated%2C+it+isn't+done.;Currently%3A+teaching+agents+to+remember+safely." alt="Typing SVG" />
+  </a>
 </p>
 
 <p align="center">
@@ -13,6 +15,19 @@
 <p align="center">
   📍 Pune, India · 🎓 AI & Data Science @ SPPU
 </p>
+
+```python
+class Kasim:
+    base       = "Pune, India 🇮🇳"
+    studying   = "AI & Data Science @ SPPU"
+    builds     = ["RAG pipelines", "agent memory", "eval harnesses", "full-stack apps"]
+    shipped    = "engram: memory for agents, audited in Git"
+    rule       = "No metric without an eval. No claim without a source."
+    hackathons = {"SIH 2025": "Grand Finalist", "IEEE ICRTAIDS 2025": "1st Prize 🥇"}
+
+    def ask_me_about(self):
+        return ["hallucination metrics", "hybrid search", "shipping at 3 AM before a demo"]
+```
 
 ## 🔭 Latest
 
@@ -87,5 +102,9 @@ Students upload PDFs, slides, and docs and get answers with source citations, wr
 <p align="center">
   <a href="https://linkedin.com/in/kasimlohar"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" /></a>
   <a href="https://leetcode.com/kasimlohar"><img src="https://img.shields.io/badge/LeetCode-FFA116?style=for-the-badge&logo=leetcode&logoColor=black" /></a>
-  <a href="mailto:kasimlohar2@gmail.com"><img src="https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white" /></a>
+  <a href="mailto:kasimlohar1@gmail.com"><img src="https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white" /></a>
+</p>
+
+<p align="center">
+  <i>“Make it work, make it measurable, then make it fast.”</i>
 </p>
