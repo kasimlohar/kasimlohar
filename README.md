@@ -97,7 +97,7 @@ Students upload PDFs, slides, and docs and get answers with source citations, wr
 
 ## 📫 Connect
 
-**Open to:** AI engineering, backend, and full-stack roles.
+**Open to:** AI Engineer and Full-Stack roles (internships and full-time). Feel free to connect or DM!
 
 <p align="center">
   <a href="https://linkedin.com/in/kasimlohar"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" /></a>
