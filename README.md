@@ -76,7 +76,7 @@ Students upload PDFs, slides and docs. PARRS answers in six exam formats (2-mark
 
 - **Smart India Hackathon 2025:** Grand Finalist
 - **IEEE ICRTAIDS 2025:** 1st Prize
-- **RuTAG Logo Design Contest 2024:** 1st Runner-Up, Office of the PSA, Govt. of India
+- **Logo Design Contest 2024:** 1st Runner-Up, Office of the PSA, Govt. of India
 - **Zindi GenAI for Good Challenge:** Rank 157
 
 ## GitHub Pulse
