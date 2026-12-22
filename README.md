@@ -22,16 +22,16 @@ Building AI that remembers, reasons and gets things done.
 Most agent memory re-retrieves loose chunks at query time. engram compiles evidence into small Markdown nodes whose claims carry SHA-256 hashes of the exact source text, and every read and write goes through checks written in code, not in a prompt. Git stays the source of truth.
 
 ```mermaid
-%%{init: {"flowchart": {"rankSpacing": 22, "nodeSpacing": 24, "useMaxWidth": false}}}%%
-flowchart TB
+%%{init: {"flowchart": {"rankSpacing": 25, "nodeSpacing": 20, "useMaxWidth": false}}}%%
+flowchart LR
     IN[Ingress] --> S[(Sources)]
     S --> A[Agent write]
     A --> WG[Write gate]
-    WG -->|pass| W[(Wiki)]
     WG -->|fail| Q[Quarantine]
+    WG -->|pass| W[(Wiki)]
     W --> EG[Egress]
-    W -.-> X[Index / graph]
     EG --> C[Agent context]
+    W -.-> X[Index / graph]
 ```
 
 - **How it flows:** ingress redacts secrets and PII into immutable sources in Git. The write gate runs 5-stage checks and re-hashes every claim, quarantining what fails. Egress applies tenant and ACL checks before anything reaches an agent. The search index and Neo4j graph are disposable copies.
