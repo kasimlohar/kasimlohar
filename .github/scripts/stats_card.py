@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pulse card: a self-hosted GitHub stats card.
+"""Pulse card: a self-hosted GitHub stats card in a terminal style.
 
 Fetches one user's stats from the GitHub GraphQL API and draws them as two
 SVG files (dark and light) for a profile README. Standard library only.
@@ -12,6 +12,7 @@ Usage:
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import sys
 import urllib.request
@@ -162,132 +163,310 @@ def fmt(n):
 
 # ---------------------------------------------------------------- drawing
 
-# Flat surfaces that match GitHub's own canvas, one accent taken from the
-# teal already used across the profile README (#0f766e), no gradients.
+# Same canvas, greys and warm accent as the pixel mascot at the top of the README.
 THEMES = {
-    "dark": {"bg": "#0d1117", "border": "#30363d", "text": "#e6edf3", "muted": "#9198a1",
-             "faint": "#21262d", "accent": "#2ea896", "other": "#59636e"},
-    "light": {"bg": "#ffffff", "border": "#d0d7de", "text": "#1f2328", "muted": "#59636e",
-              "faint": "#eaeef2", "accent": "#0f766e", "other": "#afb8c1"},
+    "dark": {"bg": "#0D1117", "panel": "#161B22", "rule": "#21262D", "text": "#8B949E", "bright": "#C9D1D9",
+             "dim": "#6E7681", "accent": "#F2A65A", "soft": "#F2A65A", "track": "#21262D", "other": "#6E7681",
+             "glow": ".55",
+             "robot": {"a": "#6E7681", "H": "#C9D1D9", "S": "#0D1117", "P": "#6E7681", "h": "#8B949E",
+                       "B": "#3A414A", "b": "#2A3037", "L": "#8B949E", "K": "#6E7681", "d": "#21262D"}},
+    "light": {"bg": "#F6F8FA", "panel": "#FFFFFF", "rule": "#D8DEE4", "text": "#57606A", "bright": "#1F2328",
+              "dim": "#8C959F", "accent": "#D9822B", "soft": "#F2A65A", "track": "#EAEEF2", "other": "#AFB8C1",
+              "glow": ".35",
+              "robot": {"a": "#8C959F", "H": "#424A53", "S": "#1F2328", "P": "#8C959F", "h": "#6E7781",
+                        "B": "#AFB8C1", "b": "#D0D7DE", "L": "#6E7781", "K": "#57606A", "d": "#D0D7DE"}},
+}
+MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono','DejaVu Sans Mono',monospace"
+CH = 0.6  # monospace advance as a share of font size
+
+ROBOT = [
+    ".........aa.........",
+    "....HHHHHHHHHHHH....",
+    "...HHHHHHHHHHHHHH...",
+    "...HSSSSSSSSSSSSH...",
+    "..PHSSSSSSSSSSSSHP..",
+    "..PHSSSSSSSSSSSSHP..",
+    "..PHSSSSSSSSSSSSHP..",
+    "..PHSSSSSSSSSSSSHP..",
+    "...HSSSSSSSSSSSSH...",
+    "...HHHHHHHHHHHHHH...",
+    ".......hhhhhh.......",
+    "....BBBBBBBBBBBB....",
+    "...bBBBBBBBBBBBBb...",
+    "..bBBLLLLLLLLLLBBb..",
+    "..bBBLLLLLLLLLLBBb..",
+    "..bBBLLLLLLLLLLBBb..",
+    ".KKKKKKKKKKKKKKKKKK.",
+]
+HAPPY = [(6, 5), (5, 6), (7, 6), (13, 5), (12, 6), (14, 6), (9, 8), (10, 8)]
+SPARKS = [(1, 1), (0, 2), (2, 2), (1, 3), (18, 0), (17, 1), (19, 1), (18, 2)]
+
+# 5x7 pixel digits
+FONT = {
+    "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+    "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
+    "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
+    "3": ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
+    "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+    "5": ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
+    "6": ["00110", "01000", "10000", "11110", "10001", "10001", "01110"],
+    "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+    "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
+    "9": ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
+    ",": ["000", "000", "000", "000", "000", "010", "100"],
 }
 
-SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
+STYLE = (
+    '<style>'
+    '.on{animation:on .01s steps(1,end) both}@keyframes on{from{opacity:0}to{opacity:1}}'
+    '.fr{opacity:0;animation:fr .1s steps(1,end) forwards}@keyframes fr{0%{opacity:1}100%{opacity:0}}'
+    '.type{animation:type 1.2s steps(var(--n),end) both}'
+    '@keyframes type{from{transform:translateX(var(--w))}to{transform:translateX(0)}}'
+    '.cur{animation:blink 1.1s steps(1,end) infinite}@keyframes blink{0%{opacity:1}50%{opacity:0}}'
+    '.hop{animation:hop 4s steps(1,end) infinite}'
+    '@keyframes hop{0%,20%,100%{transform:translateY(0)}6%,14%{transform:translateY(-6px)}}'
+    '.spark{animation:spark 4s steps(1,end) infinite}'
+    '@keyframes spark{0%,24%{opacity:0}4%,10%,16%{opacity:1}7%,13%{opacity:.3}}'
+    '.grow{transform-box:fill-box;transform-origin:left;animation:grow .9s steps(12,end) both}'
+    '@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}'
+    '@media (prefers-reduced-motion:reduce){.on,.type,.cur,.hop,.spark,.grow{animation:none}'
+    '.fr{animation:none;opacity:0}.spark{opacity:1}}'
+    '</style>')
 
 
-def text_width(s, size, bold=False):
-    """Rough width of sans text, good enough to space items."""
-    narrow = sum(1 for c in s if c in "il.,:;|1 ")
-    return (len(s) - narrow * 0.45) * size * (0.58 if bold else 0.54)
+def glow_filter(t):
+    return (f'<filter id="glow" x="-20%" y="-40%" width="140%" height="180%">'
+            f'<feGaussianBlur stdDeviation="5" result="b"/>'
+            f'<feComponentTransfer in="b" result="s"><feFuncA type="linear" slope="{t["glow"]}"/></feComponentTransfer>'
+            f'<feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>')
 
 
-def render(data, theme_name):
-    t = THEMES[theme_name]
-    W, H = 840, 300
-    today = data["today"]
-    cur, best = data.get("streak") or streaks(data["days"], today)
-    weeks, start = weekly(data["days"], today)
-    langs = top_languages(data["languages"])
-    updated = dt.date.fromisoformat(today).strftime("%-d %b")
-    who = escape(data["login"])
+def pixel_text(s, x, y, size, fill):
+    """Draw digits and commas in the 5x7 pixel font; returns (svg, width)."""
+    out, cx = [], x
+    for ch in s:
+        glyph = FONT[ch]
+        for r, row in enumerate(glyph):
+            run = None
+            for c, bit in enumerate(row + "0"):
+                if bit == "1" and run is None:
+                    run = c
+                elif bit != "1" and run is not None:
+                    out.append(f'<rect x="{cx + run * size}" y="{y + r * size}" width="{(c - run) * size}" '
+                               f'height="{size}"/>')
+                    run = None
+        cx += (len(glyph[0]) + 1) * size
+    return f'<g fill="{fill}">{"".join(out)}</g>', cx - x - size
+
+
+def pixel_counter(value, x, y, size, fill, delay=.2):
+    """Pixel number that counts up in stepped frames and rests on the real value."""
     out = []
-    add = out.append
+    for i, f in enumerate((.15, .35, .55, .75, .9)):
+        g, _ = pixel_text(fmt(round(value * f)), x, y, size, fill)
+        out.append(f'<g class="fr" style="animation-delay:{delay + i * .1:.2f}s">{g}</g>')
+    g, w = pixel_text(fmt(value), x, y, size, fill)
+    out.append(f'<g class="on" style="animation-delay:{delay + .5:.2f}s">{g}</g>')
+    return "".join(out), w
 
-    add(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-        f'role="img" aria-labelledby="title desc" font-family="{SANS}">')
-    add(f'<title id="title">GitHub activity for {who}, {data["year"]}</title>')
-    add(f'<desc id="desc">{fmt(data["contributions"])} contributions in {data["year"]}: '
-        f'{fmt(data["commits"])} commits, {fmt(data["prs"])} pull requests, {fmt(data["issues"])} issues, '
-        f'{fmt(data["reviews"])} reviews. {fmt(data["stars"])} stars. Streak {cur} days, best {best}.</desc>')
-    add('<style>.bar{transform-box:fill-box;transform-origin:bottom;animation:g .7s ease-out both}'
-        '@keyframes g{from{transform:scaleY(0)}to{transform:scaleY(1)}}'
-        '@media (prefers-reduced-motion:reduce){.bar{animation:none}}</style>')
-    add(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="12" fill="{t["bg"]}" stroke="{t["border"]}"/>')
 
-    # header line: who and when
-    add(f'<text x="32" y="44" font-size="15" font-weight="600" fill="{t["text"]}">{who}'
-        f'<tspan fill="{t["muted"]}" font-weight="400"> on GitHub in {data["year"]}</tspan></text>')
-    add(f'<text x="{W - 32}" y="44" text-anchor="end" font-size="13" fill="{t["muted"]}">'
-        f'Updated {updated}</text>')
+def text_counter(value, x, y, size, fill, weight=700, anchor="start", delay=.3):
+    out = []
+    for i, f in enumerate((.2, .45, .7, .9)):
+        out.append(f'<text class="fr" style="animation-delay:{delay + i * .1:.2f}s" x="{x}" y="{y}" '
+                   f'font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="{anchor}">'
+                   f'{fmt(round(value * f))}</text>')
+    out.append(f'<text class="on" style="animation-delay:{delay + .4:.2f}s" x="{x}" y="{y}" font-size="{size}" '
+               f'font-weight="{weight}" fill="{fill}" text-anchor="{anchor}">{fmt(value)}</text>')
+    return "".join(out)
 
-    # the one number that leads
-    hero = fmt(data["contributions"])
-    add(f'<text x="30" y="112" font-size="54" font-weight="700" letter-spacing="-1.5" '
-        f'fill="{t["text"]}">{hero}</text>')
-    add(f'<text x="32" y="138" font-size="15" fill="{t["muted"]}">contributions this year</text>')
-    streak_word = "day" if cur == 1 else "days"
-    add(f'<text x="32" y="164" font-size="14" fill="{t["text"]}">'
-        f'<tspan fill="{t["accent"]}" font-weight="600">{cur} {streak_word}</tspan> in a row'
-        f'<tspan fill="{t["muted"]}">, best {best}</tspan></text>')
 
-    # 52 weeks, with the busiest one named on the chart itself
-    gx, gy, gw, gh = 336, 74, 472, 86
-    peak = max(weeks) or 1
-    pi = weeks.index(peak)
-    slot = gw / len(weeks)
-    bw = max(slot - 2.5, 2)
-    for i, v in enumerate(weeks):
-        h = v / peak * gh if v else 0
-        h = max(h, 2)
-        x = gx + i * slot + (slot - bw) / 2
-        fill = t["accent"] if v else t["faint"]
-        op = "" if i == pi or not v else ' fill-opacity=".55"'
-        add(f'<rect class="bar" style="animation-delay:{i * 10}ms" x="{x:.1f}" y="{gy + gh - h:.1f}" '
-            f'width="{bw:.1f}" height="{h:.1f}" rx="1.5" fill="{fill}"{op}><title>Week of '
-            f'{(start + dt.timedelta(days=7 * i)).strftime("%-d %b")}: {v}</title></rect>')
-    px = gx + pi * slot + slot / 2
-    note = f'{peak} in the week of {(start + dt.timedelta(days=7 * pi)).strftime("%-d %b")}'
-    if px > gx + gw / 2:   # write it to the left of the bar, inside the chart
-        add(f'<text x="{px - bw / 2 - 8:.1f}" y="{gy + 11}" text-anchor="end" font-size="12.5" '
-            f'fill="{t["muted"]}">{note}</text>')
-    else:
-        add(f'<text x="{px + bw / 2 + 8:.1f}" y="{gy + 11}" font-size="12.5" '
-            f'fill="{t["muted"]}">{note}</text>')
-    # month marks under the axis
-    last_month = None
-    for i in range(len(weeks)):
-        d = start + dt.timedelta(days=7 * i)
-        if d.month != last_month and d.month in (1, 4, 7, 10) and d.day <= 7:
-            add(f'<text x="{gx + i * slot:.1f}" y="{gy + gh + 18}" font-size="12" '
-                f'fill="{t["muted"]}">{d.strftime("%b")}</text>')
-            last_month = d.month
+def robot(x, y, s, t):
+    """The mascot in its success pose: happy eyes, a little hop, sparks."""
+    pal = t["robot"]
+    out = [f'<g class="hop">']
+    for r, row in enumerate(ROBOT):
+        c = 0
+        while c < len(row):
+            ch = row[c]
+            run = c
+            while run < len(row) and row[run] == ch:
+                run += 1
+            if ch != ".":
+                out.append(f'<rect x="{x + c * s}" y="{y + r * s}" width="{(run - c) * s}" height="{s}" fill="{pal[ch]}"/>')
+            c = run
+    for a, b in HAPPY:
+        out.append(f'<rect x="{x + a * s}" y="{y + b * s}" width="{s}" height="{s}" fill="{t["accent"]}"/>')
+    for a, b in ((3, 12), (15, 12)):  # hands up
+        out.append(f'<rect x="{x + a * s}" y="{y + b * s}" width="{2 * s}" height="{2 * s}" fill="{pal["H"]}"/>')
+    out.append('</g><g class="spark">')
+    for a, b in SPARKS:
+        out.append(f'<rect x="{x + a * s}" y="{y + b * s}" width="{s}" height="{s}" fill="{t["accent"]}"/>')
+    out.append('</g>')
+    return "".join(out)
 
-    # the parts that make up the number, plain, no boxes; zeros left out
-    items = [
-        (data["commits"], "commits", None),
-        (data["prs"], "pull requests", None),
-        (data["issues"], "issues", None),
-        (data["reviews"], "reviews", None),
-        (data["stars"], "stars", None),
-        (data["repos_touched"], "repos", None),
-    ]
-    items = [it for it in items if it[0]]
-    sy = 214
-    col = (W - 64) / max(len(items), 1)
-    for i, (v, label, _) in enumerate(items):
-        x = 32 + i * col
-        add(f'<text x="{x:.1f}" y="{sy}" font-size="22" font-weight="600" fill="{t["text"]}">{fmt(v)}'
-            f'<tspan x="{x:.1f}" dy="20" font-size="13.5" font-weight="400" fill="{t["muted"]}">'
-            f'{escape(label)}</tspan></text>')
 
-    # languages, in GitHub's own colors
-    ly = 258
-    add(f'<rect x="32" y="{ly}" width="{W - 64}" height="6" rx="3" fill="{t["faint"]}"/>')
-    add(f'<clipPath id="lc"><rect x="32" y="{ly}" width="{W - 64}" height="6" rx="3"/></clipPath><g clip-path="url(#lc)">')
-    lx = 32.0
+def typed_header(x, y, who, year, t, bg):
+    cmd = f"pulse --year {year}"
+    full = f"{who} ~ {cmd}"
+    w = len(full) * 14 * CH
+    out = [f'<text x="{x}" y="{y}" font-size="14" fill="{t["bright"]}">{who}'
+           f'<tspan fill="{t["dim"]}"> ~ </tspan><tspan fill="{t["text"]}">{cmd}</tspan></text>']
+    # a cover that steps right, one character at a time, so the line types itself out
+    out.append(f'<rect class="type" style="--n:{len(full)};--w:{-(w + 16):.0f}px" x="{x + w + 15:.0f}" y="{y - 14}" '
+               f'width="{w + 16:.0f}" height="20" fill="{bg}"/>')
+    out.append(f'<rect class="cur" x="{x + w + 4:.1f}" y="{y - 12}" width="8" height="15" fill="{t["accent"]}"/>')
+    return "".join(out)
+
+
+def pixel_bar(x, y, n, filled, t, color=None, delay=0, block=7, gap=2):
+    out = []
+    for i in range(n):
+        fill = (color or t["accent"]) if i < filled else t["track"]
+        cls = f' class="on" style="animation-delay:{delay + i * .03:.2f}s"' if i < filled else ""
+        out.append(f'<rect{cls} x="{x + i * (block + gap)}" y="{y}" width="{block}" height="{block + 3}" fill="{fill}"/>')
+    return "".join(out)
+
+
+def languages(x, y, width, langs, t, delay=1.2):
+    out = []
+    blocks = int((width + 3) / 11)
+    shares = [round(l["pct"] * blocks) for l in langs]
+    while sum(shares) > blocks:
+        shares[shares.index(max(shares))] -= 1
+    while sum(shares) < blocks:
+        shares[shares.index(max(shares))] += 1
+    i = 0
+    for lang, n in zip(langs, shares):
+        for _ in range(n):
+            out.append(f'<rect class="on" style="animation-delay:{delay + i * .012:.3f}s" x="{x + i * 11}" '
+                       f'y="{y}" width="8" height="10" fill="{lang["color"] or t["other"]}"/>')
+            i += 1
+    lx = x
     for lang in langs:
-        lw = lang["pct"] * (W - 64)
-        add(f'<rect x="{lx:.2f}" y="{ly}" width="{lw + .5:.2f}" height="6" fill="{lang["color"] or t["other"]}"/>')
-        lx += lw
-    add('</g>')
-    lx = 32.0
-    for lang in langs:
-        name, pct = escape(lang["name"]), f'{lang["pct"] * 100:.0f}%'
-        add(f'<circle cx="{lx + 4}" cy="{ly + 23}" r="4" fill="{lang["color"] or t["other"]}"/>')
-        add(f'<text x="{lx + 13}" y="{ly + 27.5}" font-size="13" fill="{t["text"]}">{name}'
-            f'<tspan fill="{t["muted"]}"> {pct}</tspan></text>')
-        lx += 13 + text_width(f"{name} {pct}", 13) + 22
-    add('</svg>')
-    return "\n".join(out)
+        name, pct = escape(lang["name"].lower()), f'{lang["pct"] * 100:.0f}%'
+        out.append(f'<rect x="{lx}" y="{y + 25}" width="9" height="9" fill="{lang["color"] or t["other"]}"/>')
+        out.append(f'<text x="{lx + 15}" y="{y + 34}" font-size="12" fill="{t["text"]}">{name}'
+                   f'<tspan fill="{t["dim"]}"> {pct}</tspan></text>')
+        lx += 15 + len(f"{name} {pct}") * 12 * CH + 20
+    return "".join(out)
+
+
+def head(data, t, W, H, extra_defs=""):
+    who = escape(data["login"])
+    cur, best = data["_streak"]
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+            f'role="img" aria-labelledby="title desc" font-family="{MONO}" shape-rendering="crispEdges">'
+            f'<title id="title">GitHub activity for {who}, {data["year"]}</title>'
+            f'<desc id="desc">{fmt(data["contributions"])} contributions in {data["year"]}: '
+            f'{fmt(data["commits"])} commits, {fmt(data["prs"])} pull requests, {fmt(data["issues"])} issues, '
+            f'{fmt(data["reviews"])} reviews. {fmt(data["stars"])} stars. Streak {cur} days, best {best}.</desc>'
+            f'<defs>{glow_filter(t)}{extra_defs}</defs>{STYLE}')
+
+
+def stat_list(data):
+    rows = [("commits", data["commits"]), ("pull requests", data["prs"]), ("issues", data["issues"]),
+            ("reviews", data["reviews"]), ("stars", data["stars"]), ("repos", data["repos_touched"])]
+    return [r for r in rows if r[1]]
+
+
+# ---- direction A: arcade scoreboard
+
+def render_arcade(data, t):
+    W, H = 840, 352
+    cur, best = data["_streak"]
+    o = [head(data, t, W, H)]
+    o.append(f'<rect width="{W}" height="{H}" rx="10" fill="{t["bg"]}"/>')
+    o.append(typed_header(24, 40, escape(data["login"]), data["year"], t, t["bg"]))
+    o.append(f'<text x="{W - 24}" y="40" text-anchor="end" font-size="12" fill="{t["dim"]}">'
+             f'updated {dt.date.fromisoformat(data["today"]).strftime("%-d %b")}</text>')
+    o.append(f'<line x1="24" y1="56" x2="{W - 24}" y2="56" stroke="{t["rule"]}"/>')
+
+    # the score
+    o.append(f'<text x="24" y="88" font-size="12" fill="{t["dim"]}" letter-spacing="2">CONTRIBUTIONS · {data["year"]}</text>')
+    num, w = pixel_counter(data["contributions"], 24, 100, 9, t["accent"])
+    o.append(f'<g filter="url(#glow)">{num}</g>')
+    o.append(f'<text x="24" y="190" font-size="13" fill="{t["text"]}">streak '
+             f'<tspan fill="{t["accent"]}" font-weight="700">{cur}d</tspan>'
+             f'<tspan fill="{t["dim"]}">  ·  best </tspan><tspan fill="{t["bright"]}">{best}d</tspan></text>')
+
+    # robot celebrating, with a speech line
+    o.append(robot(W - 40 - 20 * 6, 72, 6, t))
+    o.append(f'<text x="{W - 40 - 60}" y="196" text-anchor="middle" font-size="12" fill="{t["accent"]}">'
+             f'checks passed</text>')
+
+    # stats as pixel meters, two columns
+    rows = stat_list(data)
+    peak = max(v for _, v in rows) or 1
+    col_w, x0, y0, step = 384, 24, 232, 24
+    for i, (k, v) in enumerate(rows):
+        cx = x0 + (i // 3) * (col_w + 24)
+        y = y0 + (i % 3) * step
+        o.append(f'<text x="{cx}" y="{y}" font-size="13" fill="{t["text"]}">{k}</text>')
+        n = 18
+        filled = max(1, round(math.log1p(v) / math.log1p(peak) * n))
+        o.append(pixel_bar(cx + 128, y - 10, n, filled, t, delay=.4 + i * .08))
+        o.append(text_counter(v, cx + col_w - 8, y, 13, t["bright"], anchor="end", delay=.4 + i * .08))
+    o.append(f'<line x1="24" y1="300" x2="{W - 24}" y2="300" stroke="{t["rule"]}"/>')
+    o.append(languages(24, 310, W - 48, data["_langs"], t))
+    o.append('</svg>')
+    return "".join(o)
+
+
+# ---- direction B: console window
+
+def render_console(data, t):
+    """Borderless console readout, sitting on the page like the mascot card."""
+    W, H = 840, 270
+    cur, best = data["_streak"]
+    o = [head(data, t, W, H)]
+    o.append(f'<rect width="{W}" height="{H}" rx="10" fill="{t["bg"]}"/>')
+
+    o.append(f'<g fill="{t["accent"]}">' + "".join(
+        f'<rect x="{24 + 2.5 * a}" y="{28 + 2.5 * b}" width="2.5" height="2.5"/>'
+        for a, b in ((0, 0), (1, 1), (2, 2), (1, 3), (0, 4))) + '</g>')
+    o.append(typed_header(42, 40, escape(data["login"]), data["year"], t, t["bg"]))
+    o.append(f'<text x="{W - 24}" y="40" text-anchor="end" font-size="12" fill="{t["dim"]}">'
+             f'updated {dt.date.fromisoformat(data["today"]).strftime("%-d %b")}</text>')
+
+    # headline in big monospace with a soft glow
+    o.append(f'<g filter="url(#glow)">'
+             + text_counter(data["contributions"], 24, 104, 46, t["accent"], 800, delay=.6) + '</g>')
+    hw = len(fmt(data["contributions"])) * 46 * CH
+    o.append(f'<text x="{24 + hw + 14:.0f}" y="104" font-size="16" fill="{t["bright"]}">contributions</text>')
+    o.append(f'<text x="{24 + hw + 14:.0f}" y="84" font-size="12" fill="{t["dim"]}">in {data["year"]}</text>')
+
+    # stat columns: value over label, split by dotted rules
+    rows = stat_list(data) + [("streak", cur)]
+    n = len(rows)
+    span = W - 48 - 150
+    colw = span / n
+    for i, (k, v) in enumerate(rows):
+        x = 24 + i * colw
+        if i:
+            o.append(f'<line x1="{x - 12:.0f}" y1="140" x2="{x - 12:.0f}" y2="182" stroke="{t["dim"]}" '
+                     f'stroke-dasharray="1.5 4" shape-rendering="auto"/>')
+        fill = t["accent"] if k == "streak" else t["bright"]
+        o.append(text_counter(v, f"{x:.0f}", 162, 24, fill, delay=.8 + i * .07))
+        label = {"streak": "day streak", "pull requests": "PRs"}.get(k, k)
+        o.append(f'<text x="{x:.0f}" y="182" font-size="12" fill="{t["text"]}">{label}</text>')
+
+    o.append(robot(W - 24 - 20 * 5, 70, 5, t))
+    o.append(f'<text x="{W - 24 - 50}" y="182" text-anchor="middle" font-size="11" fill="{t["dim"]}">best streak {best}d</text>')
+    o.append(f'<line x1="24" y1="206" x2="{W - 24}" y2="206" stroke="{t["rule"]}"/>')
+    o.append(languages(24, 220, W - 48, data["_langs"], t))
+    o.append('</svg>')
+    return "".join(o)
+
+
+STYLES = {"arcade": render_arcade, "console": render_console}
+
+
+def render(data, theme_name, style="console"):
+    data = dict(data)
+    data["_streak"] = data.get("streak") or streaks(data["days"], data["today"])
+    data["_langs"] = top_languages(data["languages"])
+    return STYLES[style](data, THEMES[theme_name])
 
 
 # ---------------------------------------------------------------- main
@@ -298,6 +477,7 @@ def main():
     p.add_argument("--out", default="assets", help="folder for pulse-dark.svg and pulse-light.svg")
     p.add_argument("--from-json", help="render from saved stats instead of calling the API")
     p.add_argument("--save-json", help="also write the fetched stats to this file")
+    p.add_argument("--style", default="console", choices=["console", "arcade"])
     args = p.parse_args()
 
     if args.from_json:
@@ -316,7 +496,7 @@ def main():
     for theme in THEMES:
         path = os.path.join(args.out, f"pulse-{theme}.svg")
         with open(path, "w") as f:
-            f.write(render(data, theme))
+            f.write(render(data, theme, args.style))
         print("wrote", path)
 
 
