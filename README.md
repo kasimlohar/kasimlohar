@@ -1,95 +1,92 @@
-<h1 align="center">Hi, I'm Kasim Lohar 👋</h1>
+# Kasim Lohar
 
-<p align="center">
-  <a href="https://github.com/kasimlohar">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=3000&pause=1000&color=0F766E&center=true&vCenter=true&width=620&lines=I+build+LLM+systems+you+can+measure.;RAG+pipelines+%C2%B7+agent+memory+%C2%B7+eval+harnesses.;If+it+isn't+evaluated%2C+it+isn't+done.;Currently%3A+teaching+agents+to+remember+safely." alt="Typing SVG" />
-  </a>
-</p>
+**AI Engineer · AI & Data Science student at SPPU, Pune · SIH 2025 Grand Finalist**
 
-<p align="center">
-  <a href="https://github.com/kasimlohar/engram"><img src="https://img.shields.io/github/stars/kasimlohar/engram?style=flat-square&label=engram%20%E2%AD%90&color=0f766e" /></a>
-  <img src="https://img.shields.io/badge/SIH%202025-Grand%20Finalist-orange?style=flat-square" />
-  <img src="https://img.shields.io/badge/IEEE%20ICRTAIDS%202025-1st%20Prize-blue?style=flat-square" />
-</p>
+I build LLM systems where the guardrails and the evals live in code: agent memory, RAG, and AI-powered full-stack apps.
 
-<p align="center">
-  📍 Pune, India · 🎓 AI & Data Science @ SPPU
-</p>
+**Open to:** AI Engineer and Full-Stack roles, internships and full-time.
+**Ask me about:** hybrid search, RAG evaluation, keeping agent memory safe.
 
-```python
-class Kasim:
-    base       = "Pune, India 🇮🇳"
-    studying   = "AI & Data Science @ SPPU"
-    builds     = ["RAG pipelines", "agent memory", "eval harnesses", "full-stack apps"]
-    shipped    = "engram: memory for agents, audited in Git"
-    rule       = "No metric without an eval. No claim without a source."
-    hackathons = {"SIH 2025": "Grand Finalist", "IEEE ICRTAIDS 2025": "1st Prize 🥇"}
+[LinkedIn](https://www.linkedin.com/in/kasimlohar) · [Email](mailto:kasimlohar1@gmail.com)
 
-    def ask_me_about(self):
-        return ["hallucination metrics", "hybrid search", "shipping at 3 AM before a demo"]
+## Selected work
+
+| Project | What it does | Proof | Stack |
+| :-- | :-- | :-- | :-- |
+| **[engram](https://github.com/kasimlohar/engram)** | Memory for AI agents: cited Markdown nodes in Git, guarded by deterministic gates | ![stars](https://img.shields.io/github/stars/kasimlohar/engram?style=flat-square&label=stars&color=0f766e) · v0.7 on PyPI as `engram-kg` · 51 tests, CI on Python 3.11 to 3.13 | Python · Git · Neo4j |
+| **[PARRS](https://github.com/kasimlohar/PARRS)** | Ask your own study notes and get cited, exam-format answers | [Live demo](https://parrs.vercel.app) · eval harness · 1.4 s average latency over 275 eval queries | FastAPI · Next.js 16 · pgvector · Gemini |
+| **[Velora](https://github.com/kasimlohar/Velora)** | Multi-vendor marketplace with photo search and an AI shopping assistant | [Live demo](https://velora-eight-beta.vercel.app) · row-level security test suite · 20-query search benchmark | Next.js 15 · Supabase · pgvector · Voyage AI |
+
+### engram: agent memory you can audit
+
+Most agent memory re-retrieves loose chunks at query time. engram compiles evidence into small Markdown nodes whose claims carry SHA-256 hashes of the exact source text, and every read and write goes through checks written in code, not in a prompt. Git stays the source of truth.
+
+```mermaid
+flowchart LR
+    I[New input] --> IN["Ingress<br/>allowlist, redact secrets and PII"]
+    IN --> S[("Sources<br/>immutable, in Git")]
+    A[Agent writes a node] --> WG["Write gate<br/>5-stage checks, re-hash every claim"]
+    S --> WG
+    WG -->|pass| W[("wiki/ + .claims/<br/>in Git")]
+    WG -->|fail| Q[Quarantine]
+    W --> EG["Egress<br/>tenant and ACL checks"]
+    EG --> C[Agent context]
+    W -.-> P["Search index and Neo4j graph<br/>disposable copies"]
 ```
 
-## 🔭 Latest
-
-Shipped **[engram](https://github.com/kasimlohar/engram)** as open source (Apache-2.0): a Git-native knowledge graph that AI agents maintain themselves. It enforces validation and security in code, not just prompts.
-
-## 🚀 Featured Work
-
-### 🧠 [engram](https://github.com/kasimlohar/engram): agent memory you can audit
-Agents compile raw evidence into atomic Markdown nodes, with SHA-256 claim-span hashes, all stored in Git.
-- Deterministic **ingress / write / egress gates**: PII and secret redaction, a fail-closed review step, tenant RBAC, and defenses against memory-poisoning attacks
-- **Hybrid search** plus a disposable **Neo4j bi-temporal graph** projection; Git stays the source of truth
-- Zero third-party runtime dependencies · CI · Apache-2.0
-
-`Python` `Neo4j` `Git` `Claude Code` `agent memory`
-
-### 📚 [PARRS](https://github.com/kasimlohar/PARRS): RAG study assistant grounded in your own notes
-Students upload PDFs, slides, and docs and get answers with source citations, written in Indian semester-exam formats.
-- **93.4% groundedness, 0.8% hallucination rate** across 275 evaluation queries, measured with a self-built eval framework (Recall@5, NDCG, MRR, LLM-as-judge)
-- Hybrid dense + BM25 retrieval with cross-encoder re-ranking: **1.4s average end-to-end latency**
-- Redis + LRU caching and row-level security for per-user data isolation
-
-`FastAPI` `Next.js` `pgvector` `Groq / Llama 3` `Redis` `Docker` `Cloud Run`
-
-### 📊 DataTrack: AI document automation for Kochi Metro Rail Limited
-**Smart India Hackathon 2025 Grand Finalist** · Team Lead (Full-Stack + AI)
-- OCR → classification → entity-extraction pipeline for multilingual documents; Gemini extraction hit **92% accuracy**
-- Semantic search over the document archive, plus role-based dashboards for multiple teams
-
-`Next.js` `FastAPI` `Supabase` `Gemini` `Pinecone` `AWS S3`
-
-### 🛍️ [Velora](https://github.com/kasimlohar/Velora): multi-vendor marketplace with multimodal AI · [live](https://velora-eight-beta.vercel.app)
-- **Visual search**: upload an image and find matching products by embedding similarity
-- **Hybrid search** with Reciprocal Rank Fusion over Postgres full-text search and Voyage embeddings
-- Order placement in a single atomic Postgres transaction (`SELECT FOR UPDATE`) so stock can't be oversold, plus a tool-calling AI shopping concierge
-
-`Next.js 15` `Supabase` `pgvector` `Gemini` `Voyage AI`
-
-### 🌊 [AquaSafe](https://github.com/kasimlohar/AquaSafe): real-time beach safety system
-**IEEE ICRTAIDS 2025: 1st Prize**. Live weather and water conditions, an ML risk-assessment service, community incident reports, and WebSocket alerts.
-
-`React` `Node.js` `MongoDB` `Redis` `Socket.io` `Python ML`
+- On the repo's 10-task demo benchmark, engram recalls 0.95 of the facts versus 0.88 for plain grep, keeps every citation verifiable, and uses 13% fewer context tokens.
+- Zero third-party runtime dependencies in the core, and an opt-in installer for Claude Code, OpenCode and Antigravity.
 
 <details>
-<summary><strong>More projects</strong></summary>
+<summary>Limits I'm honest about</summary>
 
-- **[karpathy-ladder-skills](https://github.com/kasimlohar/karpathy-ladder-skills)**: agent skills that turn LLM output into forms you can check fast (controlled English, validated diagrams, interactive pages), each tested against a no-skill baseline
-- **[Canopy](https://github.com/kasimlohar/Canopy)**: AI roadmap generator from project briefs, built for Figma Makeathon 2025 · [live](https://canopy-gray.vercel.app)
-- **[WildSpire](https://github.com/kasimlohar/Wildspire)**: adventure-booking platform with JWT auth, REST APIs, and Mapbox geo-search · [live](https://wildspire.vercel.app)
+- The benchmark runs on a synthetic 13-node demo vault and is marked experimental. "Recall" means the fact appears in the retrieved text.
+- engram is beta (0.x). The on-disk format is the stable contract; CLI flags may still change before 1.0.
 
 </details>
 
-## 🛠 Stack
+### PARRS: a study assistant that only answers from your notes
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=python,ts,fastapi,nextjs,react,nodejs,postgres,redis,docker,gcp,aws,git" />
-</p>
+Students upload PDFs, slides and docs. PARRS answers in six exam formats (2-mark, 5-mark, long answer, MCQ and more), cites the document and page, and says so when the material doesn't hold the answer instead of guessing.
 
-<p align="center">
-  <strong>AI:</strong> RAG · pgvector · LangChain · Gemini · Groq · Hugging Face · LLM evals · Claude Code agents
-</p>
+- Hybrid retrieval: vector search with a 0.65 similarity floor plus PostgreSQL full-text search, merged with reciprocal rank fusion, then reranked by a CPU cross-encoder.
+- A built-in eval harness measures Recall@5, MRR and NDCG, plus an LLM-as-judge audit of groundedness and hallucination.
+- Redis caching, per-user rate limits, and row-level security so each student sees only their own data.
 
-## 📈 GitHub Pulse
+<details>
+<summary>Limits I'm honest about</summary>
+
+- The first retrieval baseline used template-written test questions, which made the scores unreliable. I'm re-running it with LLM-written questions before I publish accuracy numbers.
+
+</details>
+
+### Velora: a marketplace with multimodal search
+
+- **Photo search:** Gemini describes an uploaded photo, Voyage AI embeds the description, and pgvector finds the closest products.
+- **Hybrid search:** reciprocal rank fusion over PostgreSQL full-text search and 1024-dimension embeddings.
+- **No overselling:** orders are placed in one Postgres transaction that locks stock rows (`SELECT FOR UPDATE`), and row-level security on every table is covered by its own test suite.
+- **AI shopping assistant:** a streaming chat that calls catalog tools for live stock and product links.
+
+<details>
+<summary>Limits I'm honest about</summary>
+
+- Checkout runs on a simulated payment processor, so no real money moves.
+
+</details>
+
+## Stack
+
+- **AI and LLM:** RAG · hybrid search (pgvector + full-text, RRF) · cross-encoder reranking · LLM-as-judge evals · Gemini · Groq Llama 3.3 · Voyage AI · Vercel AI SDK
+- **Backend and data:** Python · FastAPI · PostgreSQL / Supabase · pgvector · Redis · Neo4j
+- **Frontend:** TypeScript · Next.js · React · Tailwind CSS · shadcn/ui
+- **Tooling:** Docker · GitHub Actions · Vitest · Claude Code · OpenCode
+
+## Recognition
+
+- **Smart India Hackathon 2025:** Grand Finalist
+- **IEEE ICRTAIDS 2025:** 1st Prize
+
+## GitHub Pulse
 
 <p align="center">
   <picture>
@@ -97,24 +94,4 @@ Students upload PDFs, slides, and docs and get answers with source citations, wr
     <source media="(prefers-color-scheme: light)" srcset="./assets/pulse-light.svg">
     <img alt="Kasim's GitHub stats for this year" src="./assets/pulse-light.svg" width="100%">
   </picture>
-</p>
-
-## 🏆 Recognition
-
-- **Smart India Hackathon 2025**: Grand Finalist (DataTrack)
-- **IEEE ICRTAIDS 2025**: 1st Prize (AquaSafe)
-- **RUTAG Logo Contest**, Office of the PSA, Govt. of India: 1st Runner-Up
-
-## 📫 Connect
-
-**Open to:** AI Engineer and Full-Stack roles (internships and full-time). Feel free to connect or DM!
-
-<p align="center">
-  <a href="https://linkedin.com/in/kasimlohar"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" /></a>
-  <a href="https://leetcode.com/kasimlohar"><img src="https://img.shields.io/badge/LeetCode-FFA116?style=for-the-badge&logo=leetcode&logoColor=black" /></a>
-  <a href="mailto:kasimlohar1@gmail.com"><img src="https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white" /></a>
-</p>
-
-<p align="center">
-  <i>“Make it work, make it measurable, then make it fast.”</i>
 </p>
