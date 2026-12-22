@@ -7,7 +7,8 @@ Building AI that remembers, reasons and gets things done.
 **Open to:** AI Engineer roles, internships and full-time.<br>
 **Ask me about:** LLMs, RAG, AI Agents & Automation
 
-[LinkedIn](https://www.linkedin.com/in/kasimlohar) · [Email](mailto:kasimlohar1@gmail.com)
+<a href="https://www.linkedin.com/in/kasimlohar"><img src="https://skillicons.dev/icons?i=linkedin" height="36" alt="LinkedIn"></a>&nbsp;
+<a href="mailto:kasimlohar1@gmail.com"><img src="https://skillicons.dev/icons?i=gmail" height="36" alt="Email"></a>
 
 ## Selected work
 
