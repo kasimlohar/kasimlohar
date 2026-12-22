@@ -67,9 +67,9 @@ Students upload PDFs, slides and docs. PARRS answers in six exam formats (2-mark
 ## Stack
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-compact-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/stack-compact-light.svg">
-  <img alt="Stack. Languages: Python, TypeScript, SQL. Backend: FastAPI, Postgres, Redis. LLMs: Claude, OpenAI, Gemini, Ollama. Agents and RAG: LangGraph, MCP, pgvector, Qdrant. Evals: Langfuse, Ragas. Ship: Docker, GitHub Actions, AWS." src="./assets/stack-compact-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-pixel-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/stack-pixel-light.svg">
+  <img alt="Stack. Languages: Python, TypeScript, SQL. Backend: FastAPI, Postgres, Redis. LLMs: Claude, OpenAI, Gemini, Ollama. Agents and RAG: LangGraph, MCP, pgvector, Qdrant. Evals: Langfuse, Ragas. Ship: Docker, GitHub Actions, AWS." src="./assets/stack-pixel-light.svg" width="100%">
 </picture>
 
 ## Recognition
