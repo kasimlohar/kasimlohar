@@ -1,3 +1,5 @@
+<img align="right" width="300" src="./assets/mascot.svg" alt="Pixel-art AI engineer mascot that blinks, thinks, types and hops">
+
 # Kasim Lohar
 
 AI Engineer · AI & Data Science student at SPPU, Pune · SIH 2025 Grand Finalist
