@@ -23,8 +23,7 @@ Most agent memory re-retrieves loose chunks at query time. engram compiles evide
 
 ```mermaid
 flowchart LR
-    I[Input] --> IN[Ingress]
-    IN --> S[(Sources)]
+    IN[Ingress] --> S[(Sources)]
     S --> A[Agent write]
     A --> WG[Write gate]
     WG -->|pass| W[(Wiki)]
