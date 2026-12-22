@@ -9,7 +9,7 @@ Building AI that remembers, reasons and gets things done.
 
 <a href="https://www.linkedin.com/in/kasimlohar"><img src="https://skillicons.dev/icons?i=linkedin" height="36" alt="LinkedIn"></a>&nbsp;
 <a href="mailto:kasimlohar1@gmail.com"><img src="https://skillicons.dev/icons?i=gmail" height="36" alt="Email"></a>&nbsp;
-<a href="https://x.com/codedrift_k"><img src="https://skillicons.dev/icons?i=twitter" height="36" alt="X"></a>&nbsp;
+<a href="https://x.com/codedrift_k"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/x-dark.svg"><img src="./assets/x-light.svg" height="36" alt="X"></picture></a>&nbsp;
 <a href="https://www.instagram.com/kasim.lohr/"><img src="https://skillicons.dev/icons?i=instagram" height="36" alt="Instagram"></a>
 
 ## Selected work
