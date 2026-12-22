@@ -37,14 +37,6 @@ flowchart LR
 - On the repo's 10-task demo benchmark, engram recalls 0.95 of the facts versus 0.88 for plain grep, keeps every citation verifiable, and uses 13% fewer context tokens.
 - Zero third-party runtime dependencies in the core, and an opt-in installer for Claude Code, OpenCode and Antigravity.
 
-<details>
-<summary>Limits I'm honest about</summary>
-
-- The benchmark runs on a synthetic 13-node demo vault and is marked experimental. "Recall" means the fact appears in the retrieved text.
-- engram is beta (0.x). The on-disk format is the stable contract; CLI flags may still change before 1.0.
-
-</details>
-
 ### PARRS: a study assistant that only answers from your notes
 
 Students upload PDFs, slides and docs. PARRS answers in six exam formats (2-mark, 5-mark, long answer, MCQ and more), cites the document and page, and says so when the material doesn't hold the answer instead of guessing.
@@ -53,26 +45,12 @@ Students upload PDFs, slides and docs. PARRS answers in six exam formats (2-mark
 - A built-in eval harness measures Recall@5, MRR and NDCG, plus an LLM-as-judge audit of groundedness and hallucination.
 - Redis caching, per-user rate limits, and row-level security so each student sees only their own data.
 
-<details>
-<summary>Limits I'm honest about</summary>
-
-- The first retrieval baseline used template-written test questions, which made the scores unreliable. I'm re-running it with LLM-written questions before I publish accuracy numbers.
-
-</details>
-
 ### Velora: a marketplace with multimodal search
 
 - **Photo search:** Gemini describes an uploaded photo, Voyage AI embeds the description, and pgvector finds the closest products.
 - **Hybrid search:** reciprocal rank fusion over PostgreSQL full-text search and 1024-dimension embeddings.
 - **No overselling:** orders are placed in one Postgres transaction that locks stock rows (`SELECT FOR UPDATE`), and row-level security on every table is covered by its own test suite.
 - **AI shopping assistant:** a streaming chat that calls catalog tools for live stock and product links.
-
-<details>
-<summary>Limits I'm honest about</summary>
-
-- Checkout runs on a simulated payment processor, so no real money moves.
-
-</details>
 
 ## Stack
 
