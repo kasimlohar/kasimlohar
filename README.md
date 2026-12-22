@@ -1,23 +1,23 @@
 # Kasim Lohar
 
-**AI Engineer · AI & Data Science student at SPPU, Pune · SIH 2025 Grand Finalist**
+AI Engineer · AI & Data Science student at SPPU, Pune · SIH 2025 Grand Finalist
 
 Building AI that remembers, reasons and gets things done.
 
-**Open to:** AI Engineer roles, internships and full-time.<br>
+**Open to:** AI Engineer roles, internships and full-time. [LinkedIn](https://www.linkedin.com/in/kasimlohar) · [Email](mailto:kasimlohar1@gmail.com)<br>
 **Ask me about:** LLMs, RAG, AI Agents & Automation
-
-[LinkedIn](https://www.linkedin.com/in/kasimlohar) · [Email](mailto:kasimlohar1@gmail.com)
 
 ## Selected work
 
-| Project | What it does | Proof | Stack |
-| :-- | :-- | :-- | :-- |
-| **[engram](https://github.com/kasimlohar/engram)** | Memory for AI agents: cited Markdown nodes in Git, guarded by deterministic gates | ![stars](https://img.shields.io/github/stars/kasimlohar/engram?style=flat-square&label=stars&color=0f766e) · v0.7 on PyPI as `engram-kg` · 51 tests, CI on Python 3.11 to 3.13 | Python · Git · Neo4j |
-| **[PARRS](https://github.com/kasimlohar/PARRS)** | Ask your own study notes and get cited, exam-format answers | [Live demo](https://parrs.vercel.app) · eval harness · 1.4 s average latency over 275 eval queries | FastAPI · Next.js 16 · pgvector · Gemini |
-| **[Velora](https://github.com/kasimlohar/Velora)** | Multi-vendor marketplace with photo search and an AI shopping assistant | [Live demo](https://velora-eight-beta.vercel.app) · row-level security test suite · 20-query search benchmark | Next.js 15 · Supabase · pgvector · Voyage AI |
+| Project | What it does | Try it |
+| :-- | :-- | :-- |
+| **[engram](https://github.com/kasimlohar/engram)** | Memory for AI agents: cited Markdown nodes in Git, guarded by deterministic gates | `pip install engram-kg` |
+| **[PARRS](https://github.com/kasimlohar/PARRS)** | Ask your own study notes and get cited, exam-format answers | [Live demo](https://parrs.vercel.app) |
+| **[Velora](https://github.com/kasimlohar/Velora)** | Multi-vendor marketplace with photo search and an AI shopping assistant | [Live demo](https://velora-eight-beta.vercel.app) |
 
 ### engram: agent memory you can audit
+
+<sub>Python · Git · Neo4j</sub>
 
 Most agent memory re-retrieves loose chunks at query time. engram compiles evidence into small Markdown nodes whose claims carry SHA-256 hashes of the exact source text, and every read and write goes through checks written in code, not in a prompt. Git stays the source of truth.
 
@@ -36,20 +36,24 @@ flowchart LR
 
 - **How it flows:** ingress redacts secrets and PII into immutable sources in Git. The write gate runs 5-stage checks and re-hashes every claim, quarantining what fails. Egress applies tenant and ACL checks before anything reaches an agent. The search index and Neo4j graph are disposable copies.
 - On the repo's 10-task demo benchmark, engram recalls 0.95 of the facts versus 0.88 for plain grep, keeps every citation verifiable, and uses 13% fewer context tokens.
-- Zero third-party runtime dependencies in the core, and an opt-in installer for Claude Code, OpenCode and Antigravity.
+- v0.7 on PyPI as `engram-kg`, with 51 tests and CI on Python 3.11 to 3.13. Zero third-party runtime dependencies in the core, and an opt-in installer for Claude Code, OpenCode and Antigravity.
 
 ### PARRS: a study assistant that only answers from your notes
+
+<sub>FastAPI · Next.js 16 · pgvector · Gemini</sub>
 
 Students upload PDFs, slides and docs. PARRS answers in six exam formats (2-mark, 5-mark, long answer, MCQ and more), cites the document and page, and says so when the material doesn't hold the answer instead of guessing.
 
 - Hybrid retrieval: vector search with a 0.65 similarity floor plus PostgreSQL full-text search, merged with reciprocal rank fusion, then reranked by a CPU cross-encoder.
-- A built-in eval harness measures Recall@5, MRR and NDCG, plus an LLM-as-judge audit of groundedness and hallucination.
+- A built-in eval harness measures Recall@5, MRR and NDCG, plus an LLM-as-judge audit of groundedness and hallucination. Average latency is 1.4 s over 275 eval queries.
 - Redis caching, per-user rate limits, and row-level security so each student sees only their own data.
 
 ### Velora: a marketplace with multimodal search
 
+<sub>Next.js 15 · Supabase · pgvector · Voyage AI</sub>
+
 - **Photo search:** Gemini describes an uploaded photo, Voyage AI embeds the description, and pgvector finds the closest products.
-- **Hybrid search:** reciprocal rank fusion over PostgreSQL full-text search and 1024-dimension embeddings.
+- **Hybrid search:** reciprocal rank fusion over PostgreSQL full-text search and 1024-dimension embeddings, checked against a 20-query search benchmark.
 - **No overselling:** orders are placed in one Postgres transaction that locks stock rows (`SELECT FOR UPDATE`), and row-level security on every table is covered by its own test suite.
 - **AI shopping assistant:** a streaming chat that calls catalog tools for live stock and product links.
 
