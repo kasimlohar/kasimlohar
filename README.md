@@ -23,17 +23,18 @@ Most agent memory re-retrieves loose chunks at query time. engram compiles evide
 
 ```mermaid
 flowchart LR
-    I[New input] --> IN["Ingress<br/>allowlist, redact secrets and PII"]
-    IN --> S[("Sources<br/>immutable, in Git")]
-    A[Agent writes a node] --> WG["Write gate<br/>5-stage checks, re-hash every claim"]
-    S --> WG
-    WG -->|pass| W[("wiki/ + .claims/<br/>in Git")]
+    I[Input] --> IN[Ingress]
+    IN --> S[(Sources)]
+    S --> A[Agent write]
+    A --> WG[Write gate]
+    WG -->|pass| W[(Wiki)]
     WG -->|fail| Q[Quarantine]
-    W --> EG["Egress<br/>tenant and ACL checks"]
+    W --> EG[Egress]
     EG --> C[Agent context]
-    W -.-> P["Search index and Neo4j graph<br/>disposable copies"]
+    W -.-> X[Index / graph]
 ```
 
+- **How it flows:** ingress redacts secrets and PII into immutable sources in Git. The write gate runs 5-stage checks and re-hashes every claim, quarantining what fails. Egress applies tenant and ACL checks before anything reaches an agent. The search index and Neo4j graph are disposable copies.
 - On the repo's 10-task demo benchmark, engram recalls 0.95 of the facts versus 0.88 for plain grep, keeps every citation verifiable, and uses 13% fewer context tokens.
 - Zero third-party runtime dependencies in the core, and an opt-in installer for Claude Code, OpenCode and Antigravity.
 
