@@ -55,10 +55,15 @@ Students upload PDFs, slides and docs. PARRS answers in six exam formats (2-mark
 ## Stack
 
 - **Languages:** Python · TypeScript · SQL
+- **Front end:** Next.js · Vercel AI SDK
 - **Backend:** FastAPI · Pydantic · asyncio
+- **Data:** Postgres · Redis · Docling
 - **Models:** Claude · OpenAI · Gemini · Groq
+- **Serving:** Ollama · vLLM
 - **Agents:** LangGraph · MCP · Claude Agent SDK
+- **Memory:** Mem0 · Redis
 - **RAG:** pgvector · Qdrant · hybrid search · bge-reranker
+- **Guardrails:** NeMo Guardrails · Llama Guard
 - **Evals:** Langfuse · Ragas · DeepEval
 - **Ship:** Docker · GitHub Actions · AWS
 
