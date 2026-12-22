@@ -5,7 +5,7 @@
 I build LLM systems where the guardrails and the evals live in code: agent memory, RAG, and AI-powered full-stack apps.
 
 **Open to:** AI Engineer roles, internships and full-time.<br>
-**Ask me about:** agent memory and memory-poisoning defenses, hybrid search with reciprocal rank fusion, cross-encoder reranking, RAG evals with LLM-as-judge, and answers grounded in cited sources.
+**Ask me about:** LLMs, RAG, AI Agents & Automation
 
 [LinkedIn](https://www.linkedin.com/in/kasimlohar) · [Email](mailto:kasimlohar1@gmail.com)
 
