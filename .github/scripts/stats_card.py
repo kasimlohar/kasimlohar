@@ -162,154 +162,130 @@ def fmt(n):
 
 # ---------------------------------------------------------------- drawing
 
+# Flat surfaces that match GitHub's own canvas, one accent taken from the
+# teal already used across the profile README (#0f766e), no gradients.
 THEMES = {
-    "dark": {
-        "bg1": "#0b1120", "bg2": "#111a2e", "border": "#1f2a44",
-        "text": "#e6edf3", "muted": "#8b97ad", "faint": "#2a3550",
-        "a1": "#2dd4bf", "a2": "#818cf8", "a3": "#f472b6",
-        "tile": "#0f182b", "other": "#4b5873",
-    },
-    "light": {
-        "bg1": "#ffffff", "bg2": "#f4f7fb", "border": "#d8dee8",
-        "text": "#0f172a", "muted": "#5b6577", "faint": "#e3e8f0",
-        "a1": "#0d9488", "a2": "#4f46e5", "a3": "#db2777",
-        "tile": "#f8fafc", "other": "#b8c0cc",
-    },
+    "dark": {"bg": "#0d1117", "border": "#30363d", "text": "#e6edf3", "muted": "#9198a1",
+             "faint": "#21262d", "accent": "#2ea896", "other": "#59636e"},
+    "light": {"bg": "#ffffff", "border": "#d0d7de", "text": "#1f2328", "muted": "#59636e",
+              "faint": "#eaeef2", "accent": "#0f766e", "other": "#afb8c1"},
 }
 
-SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
-MONO = "ui-monospace,SFMono-Regular,'JetBrains Mono',Menlo,Consolas,monospace"
+SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
 
-# Small original glyphs, 14x14 box, stroked.
-ICONS = {
-    "commit": '<circle cx="7" cy="7" r="3"/><path d="M0 7h4M10 7h4"/>',
-    "pr": '<circle cx="3" cy="3" r="2"/><circle cx="3" cy="11" r="2"/><circle cx="11" cy="11" r="2"/>'
-          '<path d="M3 5v4M11 9V5.5A2.5 2.5 0 0 0 8.5 3H6"/><path d="M7.5 1.2 5.6 3l1.9 1.8"/>',
-    "issue": '<circle cx="7" cy="7" r="5.5"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/>',
-    "review": '<path d="M1 7s2.2-4.5 6-4.5S13 7 13 7s-2.2 4.5-6 4.5S1 7 1 7z"/><circle cx="7" cy="7" r="1.8"/>',
-    "star": '<path d="M7 1.2l1.8 3.7 4 .6-2.9 2.8.7 4L7 10.4l-3.6 1.9.7-4L1.2 5.5l4-.6z"/>',
-    "repo": '<path d="M2.5 12V2.5A1.5 1.5 0 0 1 4 1h7.5v9.5H4a1.5 1.5 0 0 0-1.5 1.5zm0 0A1.5 1.5 0 0 0 4 13.5h7.5"/>',
-}
+
+def text_width(s, size, bold=False):
+    """Rough width of sans text, good enough to space items."""
+    narrow = sum(1 for c in s if c in "il.,:;|1 ")
+    return (len(s) - narrow * 0.45) * size * (0.58 if bold else 0.54)
 
 
 def render(data, theme_name):
     t = THEMES[theme_name]
-    W, H = 840, 290
+    W, H = 840, 300
     today = data["today"]
-    cur, best = streaks(data["days"], today)
+    cur, best = data.get("streak") or streaks(data["days"], today)
     weeks, start = weekly(data["days"], today)
     langs = top_languages(data["languages"])
-    updated = dt.date.fromisoformat(today).strftime("%d %b %Y")
+    updated = dt.date.fromisoformat(today).strftime("%-d %b")
     who = escape(data["login"])
     out = []
     add = out.append
 
     add(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-        f'role="img" aria-labelledby="title desc">')
-    add(f'<title id="title">GitHub stats for {who}, {data["year"]}</title>')
-    add(f'<desc id="desc">{fmt(data["contributions"])} contributions in {data["year"]}, '
+        f'role="img" aria-labelledby="title desc" font-family="{SANS}">')
+    add(f'<title id="title">GitHub activity for {who}, {data["year"]}</title>')
+    add(f'<desc id="desc">{fmt(data["contributions"])} contributions in {data["year"]}: '
         f'{fmt(data["commits"])} commits, {fmt(data["prs"])} pull requests, {fmt(data["issues"])} issues, '
-        f'{fmt(data["reviews"])} reviews, {fmt(data["stars"])} stars. Current streak {cur} days.</desc>')
-    add('<defs>')
-    add(f'<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{t["bg1"]}"/>'
-        f'<stop offset="1" stop-color="{t["bg2"]}"/></linearGradient>')
-    add(f'<linearGradient id="acc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{t["a1"]}"/>'
-        f'<stop offset=".55" stop-color="{t["a2"]}"/><stop offset="1" stop-color="{t["a3"]}"/></linearGradient>')
-    add(f'<linearGradient id="bar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{t["a1"]}"/>'
-        f'<stop offset="1" stop-color="{t["a2"]}"/></linearGradient>')
-    add('<clipPath id="langclip"><rect x="28" y="246" width="784" height="8" rx="4"/></clipPath>')
-    add('</defs>')
-    add('<style>'
-        '.grow{transform-box:fill-box;transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}'
-        '.fade{animation:fade .8s ease-out both}'
-        '@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}'
-        '@keyframes fade{from{opacity:0}to{opacity:1}}'
-        '@media (prefers-reduced-motion:reduce){.grow,.fade{animation:none}}'
-        '</style>')
+        f'{fmt(data["reviews"])} reviews. {fmt(data["stars"])} stars. Streak {cur} days, best {best}.</desc>')
+    add('<style>.bar{transform-box:fill-box;transform-origin:bottom;animation:g .7s ease-out both}'
+        '@keyframes g{from{transform:scaleY(0)}to{transform:scaleY(1)}}'
+        '@media (prefers-reduced-motion:reduce){.bar{animation:none}}</style>')
+    add(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="12" fill="{t["bg"]}" stroke="{t["border"]}"/>')
 
-    # frame
-    add(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="14" fill="url(#bg)" stroke="{t["border"]}"/>')
-    add(f'<rect x="28" y="0" width="120" height="3" rx="1.5" fill="url(#acc)"/>')
+    # header line: who and when
+    add(f'<text x="32" y="44" font-size="15" font-weight="600" fill="{t["text"]}">{who}'
+        f'<tspan fill="{t["muted"]}" font-weight="400"> on GitHub in {data["year"]}</tspan></text>')
+    add(f'<text x="{W - 32}" y="44" text-anchor="end" font-size="13" fill="{t["muted"]}">'
+        f'Updated {updated}</text>')
 
-    # header
-    add(f'<text x="28" y="38" font-family="{MONO}" font-size="14" fill="{t["muted"]}">'
-        f'<tspan fill="{t["a1"]}">~/</tspan><tspan fill="{t["text"]}" font-weight="700">{who}</tspan>'
-        f'<tspan> · {data["year"]} in code</tspan></text>')
-    add(f'<text x="{W - 28}" y="38" text-anchor="end" font-family="{SANS}" font-size="11" '
-        f'fill="{t["muted"]}">updated {updated}</text>')
+    # the one number that leads
+    hero = fmt(data["contributions"])
+    add(f'<text x="30" y="112" font-size="54" font-weight="700" letter-spacing="-1.5" '
+        f'fill="{t["text"]}">{hero}</text>')
+    add(f'<text x="32" y="138" font-size="15" fill="{t["muted"]}">contributions this year</text>')
+    streak_word = "day" if cur == 1 else "days"
+    add(f'<text x="32" y="164" font-size="14" fill="{t["text"]}">'
+        f'<tspan fill="{t["accent"]}" font-weight="600">{cur} {streak_word}</tspan> in a row'
+        f'<tspan fill="{t["muted"]}">, best {best}</tspan></text>')
 
-    # hero number
-    add(f'<g class="fade"><text x="28" y="104" font-family="{MONO}" font-size="46" font-weight="800" '
-        f'fill="url(#acc)" letter-spacing="-1">{fmt(data["contributions"])}</text>')
-    add(f'<text x="30" y="126" font-family="{SANS}" font-size="13" fill="{t["muted"]}">'
-        f'contributions this year</text>')
-    flame = (f'<path transform="translate(30 143)" d="M6 0c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5.8 2.4 1.6 2.4'
-             f'C5.6 4.6 5 2.4 6 0z" fill="{t["a3"]}"/>')
-    add(flame)
-    add(f'<text x="48" y="154" font-family="{SANS}" font-size="13" fill="{t["text"]}">'
-        f'<tspan font-weight="700">{cur}</tspan><tspan fill="{t["muted"]}"> day streak</tspan>'
-        f'<tspan fill="{t["muted"]}">  ·  best </tspan><tspan font-weight="700">{best}</tspan></text></g>')
-
-    # 52-week pulse
-    gx, gy, gw, gh = 300, 62, 512, 92
+    # 52 weeks, with the busiest one named on the chart itself
+    gx, gy, gw, gh = 336, 74, 472, 86
     peak = max(weeks) or 1
+    pi = weeks.index(peak)
     slot = gw / len(weeks)
-    bw = max(slot - 3, 2)
-    add(f'<line x1="{gx}" y1="{gy + gh + .5}" x2="{gx + gw}" y2="{gy + gh + .5}" stroke="{t["faint"]}"/>')
+    bw = max(slot - 2.5, 2)
     for i, v in enumerate(weeks):
-        h = max(v / peak * gh, 2 if v else 1.5)
+        h = v / peak * gh if v else 0
+        h = max(h, 2)
         x = gx + i * slot + (slot - bw) / 2
-        fill = "url(#bar)" if v else t["faint"]
-        delay = f' style="animation-delay:{i * 12}ms"'
-        add(f'<rect class="grow"{delay} x="{x:.1f}" y="{gy + gh - h:.1f}" width="{bw:.1f}" height="{h:.1f}" '
-            f'rx="{min(bw / 2, 2.5):.1f}" fill="{fill}"><title>week of '
-            f'{(start + dt.timedelta(days=7 * i)).strftime("%d %b")}: {v}</title></rect>')
-    label_y = gy + gh + 17
-    add(f'<text x="{gx}" y="{label_y}" font-family="{SANS}" font-size="10.5" fill="{t["muted"]}">'
-        f'{start.strftime("%b %Y")}</text>')
-    add(f'<text x="{gx + gw}" y="{label_y}" text-anchor="end" font-family="{SANS}" font-size="10.5" '
-        f'fill="{t["muted"]}">last 52 weeks · busiest week {peak}</text>')
+        fill = t["accent"] if v else t["faint"]
+        op = "" if i == pi or not v else ' fill-opacity=".55"'
+        add(f'<rect class="bar" style="animation-delay:{i * 10}ms" x="{x:.1f}" y="{gy + gh - h:.1f}" '
+            f'width="{bw:.1f}" height="{h:.1f}" rx="1.5" fill="{fill}"{op}><title>Week of '
+            f'{(start + dt.timedelta(days=7 * i)).strftime("%-d %b")}: {v}</title></rect>')
+    px = gx + pi * slot + slot / 2
+    note = f'{peak} in the week of {(start + dt.timedelta(days=7 * pi)).strftime("%-d %b")}'
+    if px > gx + gw / 2:   # write it to the left of the bar, inside the chart
+        add(f'<text x="{px - bw / 2 - 8:.1f}" y="{gy + 11}" text-anchor="end" font-size="12.5" '
+            f'fill="{t["muted"]}">{note}</text>')
+    else:
+        add(f'<text x="{px + bw / 2 + 8:.1f}" y="{gy + 11}" font-size="12.5" '
+            f'fill="{t["muted"]}">{note}</text>')
+    # month marks under the axis
+    last_month = None
+    for i in range(len(weeks)):
+        d = start + dt.timedelta(days=7 * i)
+        if d.month != last_month and d.month in (1, 4, 7, 10) and d.day <= 7:
+            add(f'<text x="{gx + i * slot:.1f}" y="{gy + gh + 18}" font-size="12" '
+                f'fill="{t["muted"]}">{d.strftime("%b")}</text>')
+            last_month = d.month
 
-    # stat tiles
-    tiles = [
-        ("commit", data["commits"], "commits"),
-        ("pr", data["prs"], f"PRs · {fmt(data['merged_all_time'])} merged ever"),
-        ("issue", data["issues"], "issues"),
-        ("review", data["reviews"], "reviews"),
-        ("star", data["stars"], "stars earned"),
-        ("repo", data["repos_touched"], "repos touched"),
+    # the parts that make up the number, plain, no boxes; zeros left out
+    items = [
+        (data["commits"], "commits", None),
+        (data["prs"], "pull requests", None),
+        (data["issues"], "issues", None),
+        (data["reviews"], "reviews", None),
+        (data["stars"], "stars", None),
+        (data["repos_touched"], "repos", None),
     ]
-    widths = [104, 168, 104, 104, 128, 128]
-    gap = (W - 56 - sum(widths)) / (len(tiles) - 1)
-    x, ty = 28.0, 178
-    for (icon, value, label), w in zip(tiles, widths):
-        add(f'<g class="fade" transform="translate({x:.1f} {ty})">')
-        add(f'<rect width="{w}" height="50" rx="10" fill="{t["tile"]}" stroke="{t["border"]}"/>')
-        add(f'<g transform="translate(12 10)" fill="none" stroke="{t["a1"]}" stroke-width="1.4" '
-            f'stroke-linecap="round" stroke-linejoin="round" color="{t["a1"]}">{ICONS[icon]}</g>')
-        add(f'<text x="32" y="22" font-family="{MONO}" font-size="16" font-weight="700" '
-            f'fill="{t["text"]}">{fmt(value)}</text>')
-        add(f'<text x="12" y="40" font-family="{SANS}" font-size="10.5" fill="{t["muted"]}">'
-            f'{escape(label)}</text>')
-        add('</g>')
-        x += w + gap
+    items = [it for it in items if it[0]]
+    sy = 214
+    col = (W - 64) / max(len(items), 1)
+    for i, (v, label, _) in enumerate(items):
+        x = 32 + i * col
+        add(f'<text x="{x:.1f}" y="{sy}" font-size="22" font-weight="600" fill="{t["text"]}">{fmt(v)}'
+            f'<tspan x="{x:.1f}" dy="20" font-size="13.5" font-weight="400" fill="{t["muted"]}">'
+            f'{escape(label)}</tspan></text>')
 
-    # language bar
-    add(f'<rect x="28" y="246" width="784" height="8" rx="4" fill="{t["faint"]}"/>')
-    add('<g clip-path="url(#langclip)">')
-    lx = 28.0
+    # languages, in GitHub's own colors
+    ly = 258
+    add(f'<rect x="32" y="{ly}" width="{W - 64}" height="6" rx="3" fill="{t["faint"]}"/>')
+    add(f'<clipPath id="lc"><rect x="32" y="{ly}" width="{W - 64}" height="6" rx="3"/></clipPath><g clip-path="url(#lc)">')
+    lx = 32.0
     for lang in langs:
-        lw = lang["pct"] * 784
-        add(f'<rect x="{lx:.2f}" y="246" width="{lw + .5:.2f}" height="8" '
-            f'fill="{lang["color"] or t["other"]}"/>')
+        lw = lang["pct"] * (W - 64)
+        add(f'<rect x="{lx:.2f}" y="{ly}" width="{lw + .5:.2f}" height="6" fill="{lang["color"] or t["other"]}"/>')
         lx += lw
     add('</g>')
-    lx = 28.0
+    lx = 32.0
     for lang in langs:
-        label = f'{escape(lang["name"])} {lang["pct"] * 100:.0f}%'
-        add(f'<circle cx="{lx + 4}" cy="272" r="4" fill="{lang["color"] or t["other"]}"/>')
-        add(f'<text x="{lx + 13}" y="276" font-family="{SANS}" font-size="11" fill="{t["muted"]}">{label}</text>')
-        lx += 22 + len(label) * 6.4
+        name, pct = escape(lang["name"]), f'{lang["pct"] * 100:.0f}%'
+        add(f'<circle cx="{lx + 4}" cy="{ly + 23}" r="4" fill="{lang["color"] or t["other"]}"/>')
+        add(f'<text x="{lx + 13}" y="{ly + 27.5}" font-size="13" fill="{t["text"]}">{name}'
+            f'<tspan fill="{t["muted"]}"> {pct}</tspan></text>')
+        lx += 13 + text_width(f"{name} {pct}", 13) + 22
     add('</svg>')
     return "\n".join(out)
 
