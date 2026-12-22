@@ -54,10 +54,13 @@ Students upload PDFs, slides and docs. PARRS answers in six exam formats (2-mark
 
 ## Stack
 
-- **AI and LLM:** RAG · hybrid search (pgvector + full-text, RRF) · cross-encoder reranking · LLM-as-judge evals · Gemini · Groq Llama 3.3 · Voyage AI · Vercel AI SDK
-- **Backend and data:** Python · FastAPI · PostgreSQL / Supabase · pgvector · Redis · Neo4j
-- **Frontend:** TypeScript · Next.js · React · Tailwind CSS · shadcn/ui
-- **Tooling:** Docker · GitHub Actions · Vitest · Claude Code · OpenCode
+- **Languages:** Python · TypeScript · SQL
+- **Backend:** FastAPI · Pydantic · asyncio
+- **Models:** Claude · OpenAI · Gemini · Groq
+- **Agents:** LangGraph · MCP · Claude Agent SDK
+- **RAG:** pgvector · Qdrant · hybrid search · bge-reranker
+- **Evals:** Langfuse · Ragas · DeepEval
+- **Ship:** Docker · GitHub Actions · AWS
 
 ## Recognition
 
