@@ -2,7 +2,7 @@
 
 **AI Engineer · AI & Data Science student at SPPU, Pune · SIH 2025 Grand Finalist**
 
-I build LLM systems where the guardrails and the evals live in code: agent memory, RAG, and AI-powered full-stack apps.
+Building AI that remembers, reasons and gets things done.
 
 **Open to:** AI Engineer roles, internships and full-time.<br>
 **Ask me about:** LLMs, RAG, AI Agents & Automation
