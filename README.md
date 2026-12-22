@@ -4,8 +4,10 @@ AI Engineer · AI & Data Science student at SPPU, Pune · SIH 2025 Grand Finalis
 
 Building AI that remembers, reasons and gets things done.
 
-**Open to:** AI Engineer roles, internships and full-time. [LinkedIn](https://www.linkedin.com/in/kasimlohar) · [Email](mailto:kasimlohar1@gmail.com)<br>
+**Open to:** AI Engineer roles, internships and full-time.<br>
 **Ask me about:** LLMs, RAG, AI Agents & Automation
+
+[LinkedIn](https://www.linkedin.com/in/kasimlohar) · [Email](mailto:kasimlohar1@gmail.com)
 
 ## Selected work
 
