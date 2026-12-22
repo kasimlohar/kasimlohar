@@ -89,6 +89,16 @@ Students upload PDFs, slides, and docs and get answers with source citations, wr
   <strong>AI:</strong> RAG · pgvector · LangChain · Gemini · Groq · Hugging Face · LLM evals · Claude Code agents
 </p>
 
+## 📈 GitHub Pulse
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/pulse-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/pulse-light.svg">
+    <img alt="Kasim's GitHub stats for this year" src="./assets/pulse-light.svg" width="100%">
+  </picture>
+</p>
+
 ## 🏆 Recognition
 
 - **Smart India Hackathon 2025**: Grand Finalist (DataTrack)
