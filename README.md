@@ -27,9 +27,9 @@ flowchart LR
     S --> A[Agent write]
     A --> WG[Write gate]
     WG -->|pass| W[(Wiki)]
-    WG -->|fail| Q[Quarantine]
     W --> EG[Egress]
     EG --> C[Agent context]
+    WG -->|fail| Q[Quarantine]
     W -.-> X[Index / graph]
 ```
 
