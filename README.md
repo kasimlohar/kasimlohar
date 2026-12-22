@@ -59,12 +59,11 @@ Students upload PDFs, slides and docs. PARRS answers in six exam formats (2-mark
 
 ## Stack
 
-- **Languages:** ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white) ![SQL](https://img.shields.io/badge/SQL-4479A1?style=for-the-badge)
-- **Backend:** ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white) ![Postgres](https://img.shields.io/badge/Postgres-4169E1?style=for-the-badge&logo=postgresql&logoColor=white) ![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
-- **LLMs:** ![Claude](https://img.shields.io/badge/Claude-D97757?style=for-the-badge&logo=claude&logoColor=white) ![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=for-the-badge) ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white) ![Ollama](https://img.shields.io/badge/Ollama-000000?style=for-the-badge&logo=ollama&logoColor=white)
-- **Agents and RAG:** ![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?style=for-the-badge&logo=langgraph&logoColor=white) ![MCP](https://img.shields.io/badge/MCP-000000?style=for-the-badge&logo=modelcontextprotocol&logoColor=white) ![pgvector](https://img.shields.io/badge/pgvector-336791?style=for-the-badge&logo=postgresql&logoColor=white) ![Qdrant](https://img.shields.io/badge/Qdrant-DC244C?style=for-the-badge&logo=qdrant&logoColor=white)
-- **Evals:** ![Langfuse](https://img.shields.io/badge/Langfuse-0A60FF?style=for-the-badge) ![Ragas](https://img.shields.io/badge/Ragas-6B4FBB?style=for-the-badge)
-- **Ship:** ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white) ![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-tiles-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/stack-tiles-light.svg">
+  <img alt="Stack. Languages: Python, TypeScript, SQL. Backend: FastAPI, Postgres, Redis. LLMs: Claude, OpenAI, Gemini, Ollama. Agents and RAG: LangGraph, MCP, pgvector, Qdrant. Evals: Langfuse, Ragas. Ship: Docker, GitHub Actions, AWS." src="./assets/stack-tiles-light.svg" width="100%">
+</picture>
 
 ## Recognition
 
